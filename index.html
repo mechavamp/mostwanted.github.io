@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOST WANTED GARAGE — Atlanta</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Share+Tech+Mono&family=Barlow:ital,wght@0,300;0,400;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:     #070705;
+  --ink2:    #0e0d0a;
+  --ink3:    #161410;
+  --ink4:    #1f1d17;
+  --ink5:    #2a2720;
+  --fire:    #ff5e00;
+  --fire2:   #ff8c00;
+  --ember:   #ff3000;
+  --fire-dim:#7a2b00;
+  --fire-glow:rgba(255,94,0,.3);
+  --silver:  #c4c8d0;
+  --silver2: #7a7e88;
+  --white:   #f2ede6;
+  --ghost:   #3a3730;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);
+  color:var(--white);
+  font-family:'Share Tech Mono',monospace;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── CURSOR ── */
+#cur{
+  position:fixed;width:13px;height:13px;
+  border:1.5px solid var(--fire);
+  border-radius:50%;
+  pointer-events:none;z-index:99999;
+  left:0;top:0;
+  transform:translate(-50%,-50%);
+  transition:width .16s,height .16s,border-color .16s,background .16s,border-radius .16s;
+}
+#cur.hot{width:36px;height:36px;border-radius:4px;border-color:var(--silver);background:rgba(255,94,0,.08)}
+#cur-dot{
+  position:fixed;width:4px;height:4px;
+  background:var(--fire);border-radius:50%;
+  pointer-events:none;z-index:99998;
+  left:0;top:0;transform:translate(-50%,-50%);
+}
+
+/* ── NOISE ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:99980;opacity:.55;
+}
+
+/* ── FIRE CURSOR TRAIL ── */
+#fire-canvas{position:fixed;inset:0;pointer-events:none;z-index:99970;}
+
+/* ══════════ NAV ══════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:1.5rem 5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(to bottom,rgba(7,7,5,.95),transparent);
+}
+.logo{
+  font-family:'Russo One',sans-serif;
+  font-size:1.1rem;letter-spacing:.22em;
+  color:var(--white);user-select:none;cursor:none;
+  position:relative;display:inline-block;
+}
+.logo .mw{color:var(--fire);}
+.logo-bar{
+  position:absolute;bottom:-4px;left:0;right:0;
+  height:1.5px;background:var(--fire);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .3s;
+  box-shadow:0 0 8px var(--fire);
+}
+.logo:hover .logo-bar{transform:scaleX(1);}
+
+/* hold ring */
+.logo-ring{
+  position:absolute;inset:-8px;border-radius:3px;
+  border:1.5px solid transparent;pointer-events:none;
+  transition:border-color .2s;
+}
+.logo-ring.active{
+  border-color:var(--fire);
+  box-shadow:0 0 12px var(--fire-glow);
+  animation:ringPulse 3s linear forwards;
+}
+@keyframes ringPulse{
+  0%  {box-shadow:0 0 0px var(--fire-glow);}
+  100%{box-shadow:0 0 0 4px var(--fire-glow),inset 0 0 30px var(--fire-glow);}
+}
+
+nav ul{list-style:none;display:flex;gap:3rem;}
+nav ul a{
+  color:var(--silver2);text-decoration:none;
+  font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;
+  transition:color .25s;
+}
+nav ul a:hover{color:var(--fire2);}
+
+/* ══════════ HERO ══════════ */
+.hero{
+  height:100vh;position:relative;
+  display:flex;align-items:center;
+  padding:0 5rem;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 70% at 70% 50%,rgba(255,94,0,.07) 0%,transparent 65%),
+    radial-gradient(ellipse 35% 40% at 10% 80%,rgba(255,48,0,.05) 0%,transparent 60%),
+    var(--ink);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,94,0,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,94,0,.03) 1px,transparent 1px);
+  background-size:65px 65px;
+  mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 40%,transparent 100%);
+}
+/* Diagonal slash */
+.hero-slash{
+  position:absolute;top:0;right:28%;
+  width:1px;height:100%;
+  background:linear-gradient(to bottom,transparent 0%,rgba(255,94,0,.28) 40%,rgba(255,94,0,.28) 60%,transparent 100%);
+  transform:rotate(-12deg) scaleY(1.3);
+  pointer-events:none;
+}
+.hero-slash2{
+  position:absolute;top:0;right:32%;
+  width:1px;height:100%;
+  background:linear-gradient(to bottom,transparent 0%,rgba(255,94,0,.1) 40%,rgba(255,94,0,.1) 60%,transparent 100%);
+  transform:rotate(-12deg) scaleY(1.3);
+  pointer-events:none;
+}
+
+.hero-content{position:relative;z-index:2;max-width:700px;}
+
+.hero-tag{
+  font-size:.55rem;letter-spacing:.45em;color:var(--fire2);
+  text-transform:uppercase;margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;
+  opacity:0;animation:fU .6s .2s forwards;
+}
+.hero-tag::before{content:'';width:22px;height:1px;background:var(--fire);box-shadow:0 0 6px var(--fire);}
+
+.hero-title{
+  font-family:'Russo One',sans-serif;
+  font-size:clamp(4.5rem,10vw,9rem);
+  line-height:.9;letter-spacing:.02em;
+  opacity:0;animation:fU 1s .4s forwards;
+}
+.hero-title .t1{display:block;color:var(--white);}
+.hero-title .t2{
+  display:block;
+  color:transparent;
+  -webkit-text-stroke:1.5px var(--fire);
+  filter:drop-shadow(0 0 14px rgba(255,94,0,.5));
+}
+.hero-title .t3{
+  display:block;
+  background:linear-gradient(90deg,var(--fire),var(--fire2),var(--silver));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* FIRE EFFECT on hover title */
+.hero-title .t1.burning{
+  animation:burnText .6s ease forwards;
+}
+@keyframes burnText{
+  0%  {color:var(--white);text-shadow:none;}
+  40% {color:var(--fire2);text-shadow:0 0 20px var(--fire),0 0 40px var(--fire2);}
+  70% {color:var(--fire);text-shadow:0 0 30px var(--fire),0 0 60px var(--ember);}
+  100%{color:var(--white);text-shadow:0 -2px 8px rgba(255,140,0,.3);}
+}
+
+.hero-desc{
+  margin-top:2rem;font-size:.64rem;color:var(--silver2);
+  line-height:1.9;max-width:420px;
+  opacity:0;animation:fU .6s .85s forwards;
+}
+.hero-cta{
+  margin-top:2.8rem;display:flex;gap:1.2rem;align-items:center;
+  opacity:0;animation:fU .6s 1.05s forwards;
+}
+
+.btn{
+  font-family:'Russo One',sans-serif;
+  font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;
+  padding:.85rem 2.2rem;border:none;cursor:none;
+  transition:all .25s;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+  position:relative;overflow:hidden;
+}
+.btn-fire{
+  background:var(--fire);color:#fff;
+  box-shadow:0 0 20px rgba(255,94,0,.4);
+}
+.btn-fire:hover{background:var(--fire2);box-shadow:0 0 35px rgba(255,140,0,.6);transform:translateY(-2px);}
+.btn-ghost-btn{
+  background:transparent;color:var(--silver2);
+  border:1px solid var(--ghost);clip-path:none;
+}
+.btn-ghost-btn:hover{color:var(--fire2);border-color:var(--fire-dim);}
+
+/* PARTICLE BURST on contact btn */
+.btn-fire.burst::after{
+  content:'💥';
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  font-size:2rem;
+  animation:burst .6s ease-out forwards;
+  pointer-events:none;
+}
+@keyframes burst{
+  0%  {transform:translate(-50%,-50%) scale(0);opacity:1;}
+  60% {transform:translate(-50%,-50%) scale(2.5);opacity:.8;}
+  100%{transform:translate(-50%,-50%) scale(4);opacity:0;}
+}
+
+/* ── THERMOMETER ── */
+.thermo-wrap{
+  position:absolute;right:5.5rem;top:50%;transform:translateY(-50%);
+  z-index:2;display:flex;flex-direction:column;align-items:center;gap:.7rem;
+  opacity:0;animation:fU .8s 1.2s forwards;
+}
+.thermo-label{
+  font-size:.48rem;letter-spacing:.35em;color:var(--silver2);
+  text-transform:uppercase;
+}
+.thermo-body{
+  width:28px;height:220px;
+  border-radius:14px;
+  border:1.5px solid var(--ghost);
+  background:var(--ink3);
+  position:relative;overflow:hidden;
+}
+.thermo-fill{
+  position:absolute;bottom:0;left:0;right:0;
+  height:0%;
+  background:linear-gradient(to top,var(--ember),var(--fire),var(--fire2));
+  transition:height .3s ease;
+  border-radius:0 0 14px 14px;
+}
+.thermo-glow{
+  position:absolute;bottom:0;left:0;right:0;
+  height:0%;
+  background:linear-gradient(to top,rgba(255,48,0,.4),transparent);
+  transition:height .3s ease;
+  filter:blur(8px);
+}
+.thermo-ticks{
+  position:absolute;right:-18px;top:0;bottom:0;
+  display:flex;flex-direction:column;justify-content:space-between;
+  pointer-events:none;
+}
+.thermo-tick{
+  font-size:.38rem;color:var(--ghost);letter-spacing:.05em;
+  white-space:nowrap;
+}
+.thermo-tick.lit{color:var(--fire2);}
+.thermo-ball{
+  position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
+  width:28px;height:28px;border-radius:50%;
+  background:var(--ember);
+  box-shadow:0 0 14px rgba(255,48,0,.7);
+  border:1.5px solid var(--ghost);
+}
+.thermo-num{
+  font-family:'Russo One',sans-serif;
+  font-size:1.3rem;color:var(--fire2);
+  text-shadow:0 0 12px var(--fire);
+  letter-spacing:.05em;
+}
+.thermo-sub{font-size:.44rem;color:var(--ghost);letter-spacing:.15em;}
+
+/* ══════════ SERVICES — LIQUID METAL ══════════ */
+.services{
+  padding:9rem 5rem;background:var(--ink2);
+  position:relative;overflow:hidden;
+}
+.services::after{
+  content:'SERVICES';
+  position:absolute;right:-2rem;bottom:1rem;
+  font-family:'Russo One',sans-serif;
+  font-size:9rem;color:rgba(255,94,0,.025);
+  pointer-events:none;letter-spacing:.1em;white-space:nowrap;
+}
+.sec-head{margin-bottom:4.5rem;}
+.sec-eyebrow{
+  font-size:.52rem;letter-spacing:.42em;color:var(--fire2);
+  text-transform:uppercase;margin-bottom:.7rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.sec-eyebrow::before{content:'';width:16px;height:1px;background:var(--fire);box-shadow:0 0 5px var(--fire);}
+.sec-title{
+  font-family:'Russo One',sans-serif;
+  font-size:clamp(2rem,4vw,3rem);letter-spacing:.04em;line-height:1.05;
+}
+.sec-title em{color:var(--fire);font-style:normal;}
+
+.srv-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--ghost);
+}
+.srv-card{
+  background:var(--ink2);padding:2.8rem 2.2rem;
+  position:relative;overflow:hidden;cursor:none;
+  transition:background .3s;
+}
+/* liquid metal shimmer */
+.srv-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,
+    transparent 20%,
+    rgba(196,200,208,.04) 40%,
+    rgba(255,140,0,.06) 50%,
+    rgba(196,200,208,.04) 60%,
+    transparent 80%
+  );
+  transform:translateX(-100%);
+  transition:transform .6s ease;
+}
+.srv-card:hover{background:var(--ink3);}
+.srv-card:hover::before{transform:translateX(100%);}
+.srv-card::after{
+  content:'';position:absolute;
+  bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,transparent,var(--fire),transparent);
+  transform:scaleX(0);transform-origin:center;
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 0 8px var(--fire);
+}
+.srv-card:hover::after{transform:scaleX(1);}
+
+.srv-icon{font-size:2.2rem;margin-bottom:1.6rem;}
+.srv-name{
+  font-family:'Russo One',sans-serif;
+  font-size:1.05rem;letter-spacing:.06em;margin-bottom:1rem;
+}
+.srv-desc{font-size:.6rem;color:var(--silver2);line-height:1.85;}
+.srv-tag{
+  display:inline-block;margin-top:1.5rem;
+  font-size:.48rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--fire);border:1px solid var(--fire-dim);padding:.28rem .8rem;
+}
+
+/* ══════════ BUILDS ══════════ */
+.builds{padding:9rem 5rem;background:var(--ink);}
+.builds-mosaic{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr;
+  grid-template-rows:260px 260px;
+  gap:3px;margin-top:4.5rem;
+}
+.build{position:relative;overflow:hidden;cursor:none;}
+.build:first-child{grid-row:span 2;}
+.build-bg{
+  position:absolute;inset:0;
+  background:var(--ink3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(60px,7vw,110px);
+  transition:transform .6s cubic-bezier(.16,1,.3,1),filter .4s;
+  user-select:none;
+}
+.build:hover .build-bg{transform:scale(1.06);filter:brightness(1.2);}
+.build-shade{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(7,7,5,.95) 0%,rgba(7,7,5,.25) 55%,transparent 100%);
+}
+.build-glow{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,94,0,.07),transparent 55%);
+  opacity:0;transition:opacity .4s;
+}
+.build:hover .build-glow{opacity:1;}
+.build-badge{
+  position:absolute;top:1rem;right:1rem;
+  background:var(--fire);color:#fff;
+  font-family:'Russo One',sans-serif;
+  font-size:.68rem;letter-spacing:.06em;
+  padding:.28rem .75rem;
+  box-shadow:0 0 14px rgba(255,94,0,.5);
+}
+.build-info{position:absolute;bottom:1.4rem;left:1.4rem;right:1.4rem;}
+.build-name{
+  font-family:'Russo One',sans-serif;
+  font-size:clamp(.9rem,1.8vw,1.5rem);
+  letter-spacing:.04em;line-height:1.1;
+}
+.build-sub{font-size:.5rem;color:var(--silver2);letter-spacing:.18em;margin-top:.35rem;}
+
+/* ══════════ CONTACT ══════════ */
+.contact{
+  padding:9rem 5rem;background:var(--ink2);
+  position:relative;overflow:hidden;
+}
+.contact::before{
+  content:'ATL';
+  position:absolute;right:-1rem;top:50%;transform:translateY(-50%);
+  font-family:'Russo One',sans-serif;font-size:18rem;
+  color:rgba(255,94,0,.02);pointer-events:none;letter-spacing:.1em;
+}
+.contact-inner{
+  display:grid;grid-template-columns:1fr 1fr;gap:7rem;
+  align-items:start;position:relative;z-index:1;
+}
+.contact-title{
+  font-family:'Russo One',sans-serif;
+  font-size:clamp(2.2rem,4vw,3.2rem);
+  line-height:.95;letter-spacing:.04em;
+}
+.contact-title em{display:block;color:var(--fire);font-style:normal;text-shadow:0 0 20px rgba(255,94,0,.4);}
+.contact-rows{margin-top:2.5rem;display:flex;flex-direction:column;gap:1.1rem;}
+.c-row{
+  display:flex;gap:1.2rem;align-items:flex-start;
+  font-size:.6rem;color:var(--silver2);letter-spacing:.08em;line-height:1.7;
+}
+.c-row strong{color:var(--white);display:block;margin-bottom:.15rem;}
+.c-ic{font-size:.9rem;margin-top:.1rem;}
+
+.cform{display:flex;flex-direction:column;gap:.85rem;}
+.fi{
+  background:rgba(255,94,0,.03);
+  border:1px solid rgba(255,94,0,.1);
+  color:var(--white);padding:.88rem 1.15rem;
+  font-family:'Share Tech Mono',monospace;font-size:.6rem;
+  outline:none;cursor:none;
+  transition:border-color .3s,box-shadow .3s;
+}
+.fi:focus{border-color:var(--fire);box-shadow:0 0 15px rgba(255,94,0,.12);}
+.fi::placeholder{color:var(--ghost);}
+textarea.fi{resize:none;height:100px;}
+
+/* CONTACT BTN particle wrapper */
+.btn-wrap{position:relative;display:inline-block;align-self:flex-start;}
+.particle{
+  position:absolute;top:50%;left:50%;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--fire2);
+  pointer-events:none;
+  opacity:0;
+}
+
+/* ══════════ FOOTER ══════════ */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(255,94,0,.1);
+  padding:2.4rem 5rem;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.f-logo{font-family:'Russo One',sans-serif;font-size:1rem;letter-spacing:.2em;}
+.f-logo em{color:var(--fire);font-style:normal;}
+.f-copy{font-size:.47rem;color:var(--ghost);letter-spacing:.14em;}
+.f-links{display:flex;gap:2rem;}
+.f-links a{
+  font-size:.48rem;color:var(--silver2);text-decoration:none;
+  letter-spacing:.2em;text-transform:uppercase;transition:color .2s;cursor:none;
+}
+.f-links a:hover{color:var(--fire2);}
+
+/* ══════════ ANIMATIONS ══════════ */
+@keyframes fU{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s,transform .7s;}
+.reveal.vis{opacity:1;transform:none;}
+.reveal-l{opacity:0;transform:translateX(-28px);transition:opacity .7s,transform .7s;}
+.reveal-l.vis{opacity:1;transform:none;}
+
+/* ══════════ TOAST ══════════ */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;
+  background:var(--ink3);border-left:3px solid var(--fire);
+  padding:1rem 1.5rem;font-size:.58rem;letter-spacing:.08em;
+  z-index:99990;transform:translateX(130%);
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+  max-width:300px;line-height:1.6;
+  box-shadow:0 0 30px rgba(255,94,0,.15);
+}
+.toast.show{transform:translateX(0);}
+.toast strong{color:var(--fire2);display:block;margin-bottom:.28rem;}
+
+/* ══════════ SECRET: SURVEILLANCE ══════════ */
+.surv-overlay{
+  position:fixed;inset:0;z-index:9950;
+  opacity:0;pointer-events:none;
+  transition:opacity .5s;
+  background:rgba(0,0,0,.0);
+}
+.surv-overlay.on{opacity:1;pointer-events:none;}
+/* vignette + scanlines */
+.surv-overlay::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 50%,rgba(0,0,0,.7));
+  pointer-events:none;
+}
+.surv-overlay::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0) 0px,
+    rgba(0,0,0,0) 2px,
+    rgba(0,0,0,.08) 2px,
+    rgba(0,0,0,.08) 4px
+  );
+  pointer-events:none;
+}
+.surv-tag{
+  position:fixed;top:5rem;left:2rem;
+  font-size:.55rem;letter-spacing:.25em;color:rgba(255,94,0,.8);
+  z-index:9951;pointer-events:none;
+  opacity:0;transition:opacity .3s;
+}
+.surv-tag.on{opacity:1;animation:blinkRed 1s step-end infinite;}
+@keyframes blinkRed{50%{opacity:0;}}
+.surv-dot{
+  display:inline-block;width:8px;height:8px;
+  border-radius:50%;background:var(--fire);
+  margin-right:.6rem;vertical-align:middle;
+}
+body.surv-mode{filter:sepia(.15) contrast(1.05);}
+
+/* ══════════ SECRET: KONAMI VIP ══════════ */
+.vip-modal{
+  position:fixed;inset:0;z-index:9960;
+  opacity:0;pointer-events:none;transition:opacity .5s;
+  background:rgba(7,7,5,.97);backdrop-filter:blur(16px);
+  display:flex;align-items:center;justify-content:center;
+}
+.vip-modal.open{opacity:1;pointer-events:all;}
+.vip-box{
+  border:1px solid var(--fire-dim);padding:4rem;
+  max-width:740px;width:92%;
+  background:rgba(22,20,16,.85);position:relative;
+}
+.vip-box::before{
+  content:'';position:absolute;inset:5px;
+  border:1px solid rgba(255,94,0,.07);pointer-events:none;
+}
+.vip-lbl{
+  font-size:.5rem;letter-spacing:.5em;color:var(--fire2);
+  text-transform:uppercase;text-align:center;margin-bottom:1.2rem;
+}
+.vip-title{
+  font-family:'Russo One',sans-serif;font-size:2.6rem;
+  letter-spacing:.08em;text-align:center;margin-bottom:.4rem;
+  text-shadow:0 0 30px rgba(255,94,0,.4);
+}
+.vip-sub{
+  text-align:center;font-size:.53rem;color:var(--silver2);
+  letter-spacing:.2em;margin-bottom:2.5rem;
+}
+.vip-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.vip-card{
+  background:var(--ink3);border:1px solid rgba(255,94,0,.1);
+  padding:1.8rem 1.3rem;text-align:center;cursor:none;
+  transition:border-color .3s,background .3s;
+}
+.vip-card:hover{border-color:var(--fire-dim);background:var(--ink4);}
+.vip-car{font-size:2.5rem;margin-bottom:.8rem;}
+.vip-cname{
+  font-family:'Russo One',sans-serif;font-size:.9rem;
+  color:var(--fire2);letter-spacing:.04em;
+}
+.vip-cspec{font-size:.5rem;color:var(--silver2);margin-top:.5rem;letter-spacing:.1em;line-height:1.7;}
+.vip-close{
+  position:absolute;top:1.2rem;right:1.5rem;
+  background:none;border:none;color:var(--silver2);
+  font-size:1rem;cursor:none;
+  font-family:'Russo One',sans-serif;transition:color .2s;
+}
+.vip-close:hover{color:var(--fire2);}
+
+/* ══════════ SECRET: GPS ══════════ */
+.gps-modal{
+  position:fixed;inset:0;z-index:9955;
+  opacity:0;pointer-events:none;transition:opacity .4s;
+  background:rgba(7,7,5,.97);
+  display:flex;align-items:center;justify-content:center;
+}
+.gps-modal.open{opacity:1;pointer-events:all;}
+.gps-box{
+  border:2px solid var(--fire);padding:3.5rem;
+  max-width:520px;width:90%;background:var(--ink2);
+  position:relative;text-align:center;
+  box-shadow:0 0 60px rgba(255,94,0,.2),inset 0 0 40px rgba(255,94,0,.04);
+}
+.gps-scan{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+}
+.gps-scan::after{
+  content:'';
+  position:absolute;left:0;right:0;height:2px;top:0;
+  background:linear-gradient(to right,transparent,var(--fire),transparent);
+  animation:scanLine 2s linear infinite;
+  box-shadow:0 0 10px var(--fire);
+}
+@keyframes scanLine{0%{top:-2px}100%{top:100%}}
+.gps-icon{font-size:3.5rem;margin-bottom:1.2rem;}
+.gps-lbl{
+  font-size:.52rem;letter-spacing:.45em;color:var(--fire);
+  text-transform:uppercase;margin-bottom:1.2rem;
+}
+.gps-title{
+  font-family:'Russo One',sans-serif;font-size:1.8rem;
+  letter-spacing:.06em;margin-bottom:.4rem;
+}
+.gps-coords{
+  font-size:.85rem;color:var(--fire2);letter-spacing:.15em;
+  margin:1.2rem 0;text-shadow:0 0 10px var(--fire);
+}
+.gps-addr{font-size:.6rem;color:var(--silver2);letter-spacing:.12em;line-height:1.8;}
+.gps-warning{
+  margin-top:1.5rem;font-size:.48rem;
+  color:var(--ghost);letter-spacing:.12em;
+  border-top:1px solid rgba(255,94,0,.1);padding-top:1rem;
+}
+.gps-close{
+  position:absolute;top:1.2rem;right:1.5rem;
+  background:none;border:none;color:var(--silver2);
+  font-size:1rem;cursor:none;font-family:'Russo One',sans-serif;
+}
+.gps-close:hover{color:var(--fire2);}
+
+/* logo click counter */
+.logo-clicks{
+  position:absolute;top:-8px;right:-14px;
+  background:var(--fire);color:#fff;
+  font-size:.45rem;width:14px;height:14px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .2s;
+  font-family:'Share Tech Mono',monospace;
+}
+
+/* KONAMI hint */
+.konami-hint{
+  position:fixed;bottom:2rem;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  font-size:.48rem;color:var(--ghost);letter-spacing:.18em;
+  z-index:99985;pointer-events:none;
+  background:rgba(22,20,16,.9);padding:.4rem 1rem;
+  border:1px solid rgba(255,94,0,.1);
+  opacity:0;transition:transform .4s,opacity .4s;
+}
+.konami-hint.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-dot"></div>
+<canvas id="fire-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo" id="logo">
+    <span class="mw">MW</span> MOST WANTED
+    <div class="logo-bar"></div>
+    <div class="logo-ring" id="logo-ring"></div>
+    <div class="logo-clicks" id="logo-clicks">0</div>
+  </div>
+  <ul>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#builds">Builds</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-slash"></div>
+  <div class="hero-slash2"></div>
+
+  <div class="hero-content">
+    <p class="hero-tag">Atlanta · Oakland City · Est. 2018</p>
+    <h1 class="hero-title" id="hero-title">
+      <span class="t1" id="t1">MOST</span>
+      <span class="t2">WANTED</span>
+      <span class="t3">GARAGE</span>
+    </h1>
+    <p class="hero-desc">
+      High-level modifications for those who refuse average.<br>
+      JDM specialists — but ready for any machine that deserves attention.
+    </p>
+    <div class="hero-cta">
+      <div class="btn-wrap">
+        <button class="btn btn-fire" id="contact-btn">Get In Touch</button>
+      </div>
+      <button class="btn btn-ghost-btn">Our Builds</button>
+    </div>
+  </div>
+
+  <!-- THERMOMETER -->
+  <div class="thermo-wrap">
+    <div class="thermo-label">POWER LEVEL</div>
+    <div class="thermo-body">
+      <div class="thermo-fill" id="thermo-fill"></div>
+      <div class="thermo-glow" id="thermo-glow"></div>
+      <div class="thermo-ticks" id="thermo-ticks"></div>
+      <div class="thermo-ball"></div>
+    </div>
+    <div class="thermo-num" id="thermo-num">0</div>
+    <div class="thermo-sub">HP UNLOCKED</div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="sec-head reveal">
+    <div class="sec-eyebrow">// 01 — What We Do</div>
+    <div class="sec-title">WE BUILD<br><em>MONSTERS</em></div>
+  </div>
+  <div class="srv-grid reveal">
+    <div class="srv-card">
+      <div class="srv-icon">⚙️</div>
+      <div class="srv-name">ENGINE BUILD</div>
+      <p class="srv-desc">Full engine rebuilds with race tolerances. RB26, 2JZ, K20, LS — every part selected for purpose. Zero compromise on quality or reliability.</p>
+      <span class="srv-tag">JDM SPECIALIST</span>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">💨</div>
+      <div class="srv-name">TURBO & FORCED</div>
+      <p class="srv-desc">Turbo kits, superchargers, custom manifolds and intercoolers. Dyno tuning on our in-house dyno. Every power curve is engineered — not guessed.</p>
+      <span class="srv-tag">DYNO TUNED</span>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">🖥️</div>
+      <div class="srv-name">ECU STANDALONE</div>
+      <p class="srv-desc">Haltech, AEM, Link G4+. Full custom maps, launch control, traction management. Real-time data logging and telemetry integration.</p>
+      <span class="srv-tag">HALTECH CERTIFIED</span>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">🔩</div>
+      <div class="srv-name">SUSPENSION & CHASSIS</div>
+      <p class="srv-desc">Coilovers, track geometry, structural bracing and custom sway bars. Whether it's daily driven or full track — we dial in every millimeter.</p>
+      <span class="srv-tag">TRACK READY</span>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">🎨</div>
+      <div class="srv-name">WIDE BODY & AERO</div>
+      <p class="srv-desc">Full wide body conversions, carbon fiber fabrication, custom splitters and diffusers. Aesthetic that matches the power underneath.</p>
+      <span class="srv-tag">CARBON FIBER</span>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">🏆</div>
+      <div class="srv-name">EXOTICS</div>
+      <p class="srv-desc">Ferrari, Lamborghini, McLaren, Porsche. Discreet, expert-level service for machines that demand nothing less than the best.</p>
+      <span class="srv-tag" style="border-color:rgba(196,200,208,.2);color:var(--silver)">RESTRICTED</span>
+    </div>
+  </div>
+</section>
+
+<!-- BUILDS -->
+<section class="builds" id="builds">
+  <div class="sec-head reveal">
+    <div class="sec-eyebrow">// 02 — Portfolio</div>
+    <div class="sec-title">OUR<br><em>BUILDS</em></div>
+  </div>
+  <div class="builds-mosaic reveal">
+    <div class="build">
+      <div class="build-bg">🏎️</div>
+      <div class="build-shade"></div>
+      <div class="build-glow"></div>
+      <div class="build-badge">1,050 HP</div>
+      <div class="build-info">
+        <div class="build-name">NISSAN GT-R R35<br>TIME ATTACK SPEC</div>
+        <div class="build-sub">// 2019 · STAGE 5 COMPLETE</div>
+      </div>
+    </div>
+    <div class="build">
+      <div class="build-bg" style="font-size:clamp(50px,5vw,80px)">🚗</div>
+      <div class="build-shade"></div><div class="build-glow"></div>
+      <div class="build-badge">720 HP</div>
+      <div class="build-info">
+        <div class="build-name">HONDA NSX<br>TWIN TURBO</div>
+        <div class="build-sub">// 2021 · RWD CONV.</div>
+      </div>
+    </div>
+    <div class="build">
+      <div class="build-bg" style="font-size:clamp(50px,5vw,80px)">🔥</div>
+      <div class="build-shade"></div><div class="build-glow"></div>
+      <div class="build-badge">580 HP</div>
+      <div class="build-info">
+        <div class="build-name">TOYOTA SUPRA<br>2JZ BUILT</div>
+        <div class="build-sub">// 2022 · SHOW & GO</div>
+      </div>
+    </div>
+    <div class="build">
+      <div class="build-bg" style="font-size:clamp(50px,5vw,80px)">⚡</div>
+      <div class="build-shade"></div><div class="build-glow"></div>
+      <div class="build-badge">440 HP</div>
+      <div class="build-info">
+        <div class="build-name">HONDA CIVIC<br>TYPE-R EG6</div>
+        <div class="build-sub">// 2023 · FULL RESTORE</div>
+      </div>
+    </div>
+    <div class="build">
+      <div class="build-bg" style="font-size:clamp(50px,5vw,80px)">🦁</div>
+      <div class="build-shade"></div><div class="build-glow"></div>
+      <div class="build-badge">880 HP</div>
+      <div class="build-info">
+        <div class="build-name">LAMBORGHINI<br>HURACÁN R-SPEC</div>
+        <div class="build-sub">// 2024 · EXCLUSIVE</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div class="reveal-l">
+      <div class="sec-eyebrow">// 03 — Contact</div>
+      <div class="contact-title">
+        LET'S BUILD<br>SOMETHING
+        <em>BRUTAL</em>
+      </div>
+      <div class="contact-rows">
+        <div class="c-row"><span class="c-ic">📍</span><div><strong>Location</strong>847 Oakland City Dr, Atlanta, GA 30310</div></div>
+        <div class="c-row"><span class="c-ic">📞</span><div><strong>Phone</strong>(404) 555-0187</div></div>
+        <div class="c-row"><span class="c-ic">📧</span><div><strong>Email</strong>builds@mostwantedgarage.com</div></div>
+        <div class="c-row"><span class="c-ic">🕐</span><div><strong>Hours</strong>Mon–Fri 8am–6pm · Sat 9am–2pm</div></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="cform">
+        <input class="fi" placeholder="Your name" type="text">
+        <input class="fi" placeholder="Email address" type="email">
+        <input class="fi" placeholder="Your car" type="text">
+        <textarea class="fi" placeholder="Describe the project..."></textarea>
+        <div class="btn-wrap">
+          <button class="btn btn-fire" id="send-btn">Send Project</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo"><em>MW</em> MOST WANTED GARAGE</div>
+  <div class="f-copy">© 2024 MOST WANTED GARAGE · ATLANTA, GA · ALL RIGHTS RESERVED</div>
+  <div class="f-links">
+    <a href="#">Instagram</a>
+    <a href="#">YouTube</a>
+    <a href="#">WhatsApp</a>
+  </div>
+</footer>
+
+<!-- SURVEILLANCE OVERLAY -->
+<div class="surv-overlay" id="surv-overlay"></div>
+<div class="surv-tag" id="surv-tag"><span class="surv-dot"></span>SURVEILLANCE ACTIVE · MW GARAGE · OAKLAND CITY</div>
+
+<!-- VIP MODAL (Konami) -->
+<div class="vip-modal" id="vip-modal">
+  <div class="vip-box">
+    <button class="vip-close" id="vip-close">✕</button>
+    <div class="vip-lbl">// VIP ACCESS GRANTED · KONAMI CODE DETECTED</div>
+    <div class="vip-title">SECRET BUILDS</div>
+    <div class="vip-sub">Projects never shown to the public — authorized eyes only</div>
+    <div class="vip-cards">
+      <div class="vip-card">
+        <div class="vip-car">🏎️</div>
+        <div class="vip-cname">SKYLINE R34 V-SPEC</div>
+        <div class="vip-cspec">1,200 HP · RB26 Stroker<br>Twin Garrett turbo<br>Drift & time attack spec</div>
+      </div>
+      <div class="vip-card">
+        <div class="vip-car">🦊</div>
+        <div class="vip-cname">FERRARI 488 GTB</div>
+        <div class="vip-cspec">780 → 1,050 HP<br>Stage 4 complete<br>Full pista livery</div>
+      </div>
+      <div class="vip-card">
+        <div class="vip-car">🌀</div>
+        <div class="vip-cname">MAZDA RX-7 FD3S</div>
+        <div class="vip-cspec">13B twin rotor<br>Sequential turbo<br>650 HP · Restobuild</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GPS MODAL -->
+<div class="gps-modal" id="gps-modal">
+  <div class="gps-box">
+    <div class="gps-scan"></div>
+    <button class="gps-close" id="gps-close">✕</button>
+    <div class="gps-icon">📡</div>
+    <div class="gps-lbl">// CLASSIFIED LOCATION UNLOCKED</div>
+    <div class="gps-title">SECRET GARAGE</div>
+    <div class="gps-coords">33°43'48"N · 84°27'36"W</div>
+    <div class="gps-addr">
+      Underground Bay · Oakland City District<br>
+      Atlanta, Georgia · Access by appointment only
+    </div>
+    <div class="gps-warning">⚠ This location is not publicly listed. Do not share. Authorized personnel only.</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><strong id="toast-t"></strong><span id="toast-m"></span></div>
+<div class="konami-hint" id="khint">↑↑↓↓←→←→BA — you know what to do</div>
+
+<script>
+// ══ CURSOR ══
+const cur=document.getElementById('cur'),dot=document.getElementById('cur-dot');
+let mx=-200,my=-200,cx=-200,cy=-200;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+});
+document.addEventListener('mouseleave',()=>{cur.style.opacity='0';dot.style.opacity='0';});
+document.addEventListener('mouseenter',()=>{cur.style.opacity='1';dot.style.opacity='1';});
+(function ac(){cx+=(mx-cx)*.17;cy+=(my-cy)*.17;cur.style.left=cx+'px';cur.style.top=cy+'px';requestAnimationFrame(ac);})();
+document.querySelectorAll('button,.srv-card,.build,.vip-card,nav a,.logo,.f-links a').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cur.classList.add('hot'));
+  el.addEventListener('mouseleave',()=>cur.classList.remove('hot'));
+});
+
+// ══ FIRE TRAIL ══
+const fc=document.getElementById('fire-canvas');
+const fctx=fc.getContext('2d');
+fc.width=window.innerWidth;fc.height=window.innerHeight;
+window.addEventListener('resize',()=>{fc.width=window.innerWidth;fc.height=window.innerHeight;});
+class Spark{
+  constructor(x,y){
+    this.x=x;this.y=y;
+    this.r=Math.random()*10+3;
+    this.vx=(Math.random()-.5)*1.5;
+    this.vy=-Math.random()*2-.5;
+    this.life=1;
+    this.decay=Math.random()*.025+.012;
+    this.hue=Math.random()<.6?20:40;
+  }
+  update(){this.x+=this.vx;this.y+=this.vy;this.r+=.2;this.life-=this.decay;}
+  draw(){
+    const g=fctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r);
+    g.addColorStop(0,`rgba(255,${this.hue+100},0,${this.life*.25})`);
+    g.addColorStop(1,`rgba(255,${this.hue},0,0)`);
+    fctx.beginPath();fctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    fctx.fillStyle=g;fctx.fill();
+  }
+}
+const sparks=[];let lx=0,ly=0;
+document.addEventListener('mousemove',e=>{
+  const d=Math.hypot(e.clientX-lx,e.clientY-ly);
+  if(d>6){for(let i=0;i<3;i++)sparks.push(new Spark(e.clientX,e.clientY));lx=e.clientX;ly=e.clientY;}
+});
+(function af(){
+  fctx.clearRect(0,0,fc.width,fc.height);
+  for(let i=sparks.length-1;i>=0;i--){sparks[i].update();sparks[i].draw();if(sparks[i].life<=0)sparks.splice(i,1);}
+  requestAnimationFrame(af);
+})();
+
+// ══ TOAST ══
+let tt;
+function toast(t,m){
+  const el=document.getElementById('toast');
+  document.getElementById('toast-t').textContent=t;
+  document.getElementById('toast-m').textContent=m;
+  el.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// ══ REVEAL ══
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.12});
+document.querySelectorAll('.reveal,.reveal-l').forEach(el=>ro.observe(el));
+
+// ══ VISIBLE 1: FIRE TEXT on hover ══
+document.getElementById('t1').addEventListener('mouseenter',function(){
+  this.classList.remove('burning');
+  void this.offsetWidth;
+  this.classList.add('burning');
+});
+
+// ══ VISIBLE 2: THERMOMETER on scroll ══
+const ticks=['0','250','500','750','1000','1250+'];
+const ticksEl=document.getElementById('thermo-ticks');
+ticks.forEach(t=>{const d=document.createElement('div');d.className='thermo-tick';d.textContent=t;ticksEl.appendChild(d);});
+
+const MAX_HP=1350;
+window.addEventListener('scroll',()=>{
+  const docH=document.documentElement.scrollHeight-window.innerHeight;
+  const pct=Math.min(window.scrollY/docH,1);
+  const hp=Math.round(pct*MAX_HP);
+  document.getElementById('thermo-fill').style.height=(pct*100)+'%';
+  document.getElementById('thermo-glow').style.height=(pct*100)+'%';
+  document.getElementById('thermo-num').textContent=hp.toLocaleString();
+  // light ticks
+  const tickEls=ticksEl.querySelectorAll('.thermo-tick');
+  tickEls.forEach((t,i)=>{
+    t.classList.toggle('lit',pct>=(tickEls.length-1-i)/(tickEls.length-1));
+  });
+});
+
+// ══ VISIBLE 3: LIQUID METAL already CSS ══
+
+// ══ VISIBLE 4: PARTICLE BURST on contact btn ══
+function particleBurst(btn){
+  btn.classList.remove('burst');void btn.offsetWidth;btn.classList.add('burst');
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const angle=Math.random()*360;
+    const dist=40+Math.random()*60;
+    const tx=Math.cos(angle*Math.PI/180)*dist;
+    const ty=Math.sin(angle*Math.PI/180)*dist;
+    p.style.cssText=`opacity:1;transition:all ${.4+Math.random()*.3}s ease-out;`;
+    btn.parentElement.appendChild(p);
+    requestAnimationFrame(()=>{
+      p.style.transform=`translate(${tx}px,${ty}px)`;
+      p.style.opacity='0';
+      p.style.width='4px';p.style.height='4px';
+    });
+    setTimeout(()=>p.remove(),800);
+  }
+  toast('💥 Message sent!','We\'ll get back to you within 24h — Oakland City crew');
+}
+document.getElementById('contact-btn').addEventListener('click',()=>particleBurst(document.getElementById('contact-btn')));
+document.getElementById('send-btn').addEventListener('click',()=>particleBurst(document.getElementById('send-btn')));
+
+// ══ SECRET 1: SURVEILLANCE MODE (idle 10s) ══
+let idleTimer;
+const survOverlay=document.getElementById('surv-overlay');
+const survTag=document.getElementById('surv-tag');
+function resetIdle(){
+  clearTimeout(idleTimer);
+  if(survOverlay.classList.contains('on')){
+    survOverlay.classList.remove('on');
+    survTag.classList.remove('on');
+    document.body.classList.remove('surv-mode');
+  }
+  idleTimer=setTimeout(()=>{
+    survOverlay.classList.add('on');
+    survTag.classList.add('on');
+    document.body.classList.add('surv-mode');
+    toast('🕵️ Surveillance Mode','No movement detected — security activated');
+  },10000);
+}
+['mousemove','keydown','scroll','click'].forEach(ev=>document.addEventListener(ev,resetIdle));
+resetIdle();
+
+// ══ SECRET 2: KONAMI CODE → VIP ══
+const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let ki=0;
+setTimeout(()=>{
+  const h=document.getElementById('khint');
+  h.classList.add('show');setTimeout(()=>h.classList.remove('show'),4500);
+},8000);
+document.addEventListener('keydown',e=>{
+  ki=e.key===KONAMI[ki]?ki+1:e.key===KONAMI[0]?1:0;
+  if(ki===KONAMI.length){ki=0;document.getElementById('vip-modal').classList.add('open');toast('🎮 VIP Unlocked!','Konami code accepted — welcome to the inner circle');}
+});
+document.getElementById('vip-close').addEventListener('click',()=>document.getElementById('vip-modal').classList.remove('open'));
+
+// ══ SECRET 3: LOGO 3 CLICKS → GPS ══
+let logoC=0,logoT;
+const logoClicks=document.getElementById('logo-clicks');
+document.getElementById('logo').addEventListener('click',()=>{
+  logoC++;
+  logoClicks.style.opacity='1';
+  logoClicks.textContent=logoC;
+  clearTimeout(logoT);
+  if(logoC>=3){
+    logoC=0;logoClicks.style.opacity='0';
+    document.getElementById('gps-modal').classList.add('open');
+    toast('⚡ Classified!','Secret coordinates unlocked — 3 clicks detected');
+  } else {
+    toast('⚡ '+logoC+'/3','Click the logo '+(3-logoC)+' more time'+(3-logoC>1?'s':'')+'...');
+    logoT=setTimeout(()=>{logoC=0;logoClicks.style.opacity='0';},3000);
+  }
+});
+document.getElementById('gps-close').addEventListener('click',()=>document.getElementById('gps-modal').classList.remove('open'));
+
+// ══ NAV scroll tint ══
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').style.backdropFilter=scrollY>60?'blur(12px)':'none';
+});
+</script>
+</body>
+</html>
